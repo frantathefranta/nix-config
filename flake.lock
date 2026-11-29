@@ -785,11 +785,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795189663,
-        "narHash": "sha256-YGryw8zrHJE6vo/6nhszDb04bkf+8z6axQsQp7j2dgU=",
+        "lastModified": 1795838955,
+        "narHash": "sha256-CLqMfLNwRDetVykRtk/zJ6VMcue5CHRMNflx4WQ9kmA=",
         "owner": "codgician",
         "repo": "mlnx-ofed-nixos",
-        "rev": "77041b98f8f44492f8ead0aad7008134d95d2f72",
+        "rev": "4e3a584b9f3ae31a6a3f30c15c017a49a91ecbfe",
         "type": "github"
       },
       "original": {

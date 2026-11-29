@@ -806,11 +806,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795250187,
-        "narHash": "sha256-9nHJpSQg/yK9RgTSnxPPpKcIYzAZONTMyD9DNpPbKZw=",
+        "lastModified": 1795907113,
+        "narHash": "sha256-WJx+W7vBNWdnZu5fro8EuSlolRntlb+dSxXj09gjT0o=",
         "owner": "hgaiser",
         "repo": "moonshine",
-        "rev": "b75683c8d20fd60a0b95b732f4718919a77cff86",
+        "rev": "53860bddee650be1586e2f6a64233f9091cd874c",
         "type": "github"
       },
       "original": {

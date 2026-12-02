@@ -1,8 +1,14 @@
 {
   services.avahi = {
     enable = true;
-    allowInterfaces = [ "lan0.20" "lan0.50" ];
-    reflector = true;
     openFirewall = false;
+    debug = true;
+    settings = {
+      server.allow-interfaces = [
+        "lan0.20"
+        "lan0.50"
+      ];
+      reflector.enable-reflector = true;
+    };
   };
 }

@@ -7,6 +7,7 @@
       update_check = false;
       sync_address = "https://atuin.franta.us";
     };
+    daemon.enable = true; # Sets up threads
   };
   # sops.secrets = lib.mkIf (builtins.hasAttr "key_path" config.programs.atuin.settings) {
   #   atuin.sopsFile = ../../secrets.yml;

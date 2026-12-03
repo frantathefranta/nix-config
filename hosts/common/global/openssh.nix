@@ -19,6 +19,8 @@ in {
       # Harden
       PasswordAuthentication = false;
       PermitRootLogin = lib.mkDefault "no";
+      # Require hybrid post-quantum key exchange without classical fallback.
+      KexAlgorithms = lib.mkDefault [ "mlkem768x25519-sha256" ];
 
       # Automatically remove stale sockets
       StreamLocalBindUnlink = true;

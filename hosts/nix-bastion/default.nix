@@ -99,9 +99,6 @@ in
       };
     };
   };
-  # Require hybrid post-quantum key exchange on this host.
-  services.openssh.settings.KexAlgorithms = [ "mlkem768x25519-sha256" ];
-
   services.prometheus.exporters.node = {
     listenAddress = "10.32.10.11";
   };

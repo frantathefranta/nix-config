@@ -8,7 +8,7 @@
 
 let
   sandboxedPi = pkgs.writeShellScriptBin "pi" ''
-    exec ${lib.getExe pkgs.nono} run --profile pi -- ${lib.getExe pkgs.pi-coding-agent} "$@"
+    exec ${lib.getExe pkgs.nono} run --profile pi --allow-cwd -- ${lib.getExe pkgs.pi-coding-agent} "$@"
   '';
 in
 {

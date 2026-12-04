@@ -6,6 +6,8 @@
     ./features/productivity
     ./features/editor
   ];
+  services.ai.workModel = null;
+
   programs.irssi = {
     enable = true;
     networks = {

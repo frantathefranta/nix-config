@@ -9,9 +9,9 @@
     };
 
     workModel = lib.mkOption {
-      type = lib.types.str;
+      type = lib.types.nullOr lib.types.str;
       default = "openwebui/qwen3.8-27b-fp8";
-      description = "Provider-qualified Pi model for work projects.";
+      description = "Provider-qualified Pi model for work projects, or null to disable it.";
     };
   };
 }

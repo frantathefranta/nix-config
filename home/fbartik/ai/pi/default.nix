@@ -38,11 +38,11 @@ in
       extensions = [ ./extensions ];
       skills = [ ./skills ];
       defaultProvider = "openwebui";
-      enabledModels = lib.unique [
-        config.services.ai.workModel
-        "openwebui/qwen35-122b-fp8"
-        config.services.ai.personalModel
-      ];
+      enabledModels = lib.unique (
+        lib.optional (config.services.ai.workModel != null) config.services.ai.workModel
+        ++ config.services.ai.personalModel
+
+      );
       tuiMode = "regular";
     };
   };

@@ -5,6 +5,7 @@
   ...
 }:
 let
+  inherit (config.services.ai) workModel;
   openEmacs = pkgs.writeShellScript "herdr-open-emacs" ''
     cd -- "''${HERDR_ACTIVE_PANE_CWD:-.}" || exit 1
     lisp_string() { ${lib.getExe pkgs.jq} -cn --arg value "$1" '$value'; }
@@ -109,8 +110,8 @@ in
               # The command's socket identifies the active session, even with multiple sessions running.
               case "''${HERDR_SOCKET_PATH:-}" in
                 */sessions/personal/herdr.sock) model=${lib.escapeShellArg config.services.ai.personalModel} ;;
-                */sessions/work/herdr.sock) model=${lib.escapeShellArg config.services.ai.workModel} ;;
-                *) printf '%s\n' 'Open Pi from the personal or work Herdr session.' >&2; exit 1 ;;
+                ${lib.optionalString (workModel != null) "*/sessions/work/herdr.sock) model=${lib.escapeShellArg workModel} ;;"}
+                *) exit 0 ;;
               esac
               cd -- "''${HERDR_ACTIVE_PANE_CWD:-.}" || exit 1
               # Herdr's pane binding opens zoomed. Pass the model to Fish in a regular split.

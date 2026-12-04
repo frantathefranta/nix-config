@@ -8,11 +8,10 @@
     settings = {
       onboarding = false;
       theme = {
-        name = "one-dark";
+        name = "terminal";
         auto_switch = true;
-        dark_name = "one-dark";
-        light_name = "one-light";
       };
+      ui.tab_bar_position = "bottom";
       terminal = {
         default_shell = "${pkgs.fish}/bin/fish";
         new_cwd = "follow";
@@ -39,6 +38,25 @@
         close_pane = "prefix+x";
         close_tab = "prefix+shift+x";
         detach = "prefix+d";
+        command = [
+          {
+            key = "prefix+alt+m";
+            type = "popup";
+            description = "Open Magit for the focused pane";
+            width = "90%";
+            height = "90%";
+            command = ''
+              cd -- "''${HERDR_ACTIVE_PANE_CWD:-.}" || exit 1
+              exec emacsclient --tty --suppress-output --eval '
+                (progn
+                  (require (quote magit))
+                  (let ((repo (magit-toplevel default-directory)))
+                    (if repo
+                        (magit-status repo)
+                      (user-error "Not inside a Git repository"))))'
+            '';
+          }
+        ];
       };
     };
   };

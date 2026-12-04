@@ -11,8 +11,7 @@
     ./features/editor
     ./features/kubectl
     ./features/desktop/common/mail.nix
-    ./features/productivity/pi
-    ./features/productivity/herdr.nix
+    ./ai
     ./features/productivity/github.nix
     ./features/productivity/forgejo.nix
     ./features/productivity/nix/nix-init.nix

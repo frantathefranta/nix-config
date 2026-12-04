@@ -1,6 +1,8 @@
 {
-  pkgs,
+  config,
   inputs,
+  lib,
+  pkgs,
   ...
 }:
 
@@ -23,10 +25,10 @@
       extensions = [ ./extensions ];
       skills = [ ./skills ];
       defaultProvider = "openwebui";
-      enabledModels = [
-        "openwebui/qwen3.8-27b-fp8"
+      enabledModels = lib.unique [
+        config.services.ai.workModel
         "openwebui/qwen35-122b-fp8"
-        "openai-codex/gpt-6.2-sol"
+        config.services.ai.personalModel
       ];
       tuiMode = "regular";
     };

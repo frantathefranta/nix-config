@@ -4,12 +4,10 @@
     ./global
     ./features/kubectl
     ./features/productivity
-    ./features/productivity/pi
     ./features/editor
   ];
   home.packages = with pkgs; [
-    # Binary only; the herdr config from features/productivity stays
-    # off the bastion.
+    # Binary only; the managed Herdr configuration stays off the bastion.
     herdr
   ];
   programs.irssi = {

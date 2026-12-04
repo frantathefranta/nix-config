@@ -1,4 +1,9 @@
-{ pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   programs.herdr = {
     enable = true;
@@ -39,6 +44,21 @@
         close_tab = "prefix+shift+x";
         detach = "prefix+d";
         command = [
+          {
+            key = "prefix+alt+p";
+            type = "pane";
+            description = "Open sandboxed Pi with the session's model";
+            command = ''
+              # The command's socket identifies the active session, even with multiple sessions running.
+              case "''${HERDR_SOCKET_PATH:-}" in
+                */sessions/personal/herdr.sock) model=${lib.escapeShellArg config.services.ai.personalModel} ;;
+                */sessions/work/herdr.sock) model=${lib.escapeShellArg config.services.ai.workModel} ;;
+                *) printf '%s\n' 'Open Pi from the personal or work Herdr session.' >&2; exit 1 ;;
+              esac
+              cd -- "''${HERDR_ACTIVE_PANE_CWD:-.}" || exit 1
+              exec nono run --profile pi -- pi --model "$model"
+            '';
+          }
           {
             key = "prefix+alt+m";
             type = "shell";

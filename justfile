@@ -35,4 +35,4 @@ update-dns-doit:
     nix build .#octodns && op run --env-file=.1password -- octodns-sync --config=./result --doit
 
 update-pi-packages:
-    cd home/fbartik/features/productivity/pi/packages && ./update.sh
+    cd home/fbartik/ai/pi/packages && ./update.sh

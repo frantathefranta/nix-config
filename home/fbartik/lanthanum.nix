@@ -2,6 +2,7 @@
 {
   imports = [
     ./global
+    ./ai
     ./features/kubectl
     ./features/productivity
     ./features/games

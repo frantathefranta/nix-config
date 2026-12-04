@@ -56,6 +56,8 @@
                 *) printf '%s\n' 'Open Pi from the personal or work Herdr session.' >&2; exit 1 ;;
               esac
               cd -- "''${HERDR_ACTIVE_PANE_CWD:-.}" || exit 1
+              # Herdr sees the nono wrapper as the foreground process.
+              export HERDR_AGENT=pi
               exec nono run --profile pi -- pi --model "$model"
             '';
           }

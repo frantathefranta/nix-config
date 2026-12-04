@@ -30,6 +30,22 @@
     r10k
     bundler
   ];
+  programs.ghostty = {
+    enable = true;
+    package = pkgs.ghostty-bin;
+    enableFishIntegration = true;
+    settings = {
+      font-size = 15;
+      font-family = "Aporetic Serif Mono";
+      font-thicken = true;
+      font-thicken-strength = 64;
+      theme = "Modus Vivendi";
+      auto-update = "off"; # Updates come from nixpkgs.
+      shell-integration-features = "ssh-env,ssh-terminfo";
+      alpha-blending = "native";
+    };
+  };
+
   programs.nh = {
     clean = {
       enable = true;
@@ -50,6 +66,13 @@
   # My state version is 24.11, which defaults to linkApps. Changing it to copyApps which allows Spotlight to index the apps
   targets.darwin.linkApps.enable = false;
   targets.darwin.copyApps.enable = true;
+
+  # GNU Emacs bug #80268: avoid AppKit input and scrolling lag.
+  # Fixes uneven scrolling delay on external HP display
+  home.activation.emacsAppKitDefaults = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run /usr/bin/defaults write org.gnu.Emacs NSApplicationUpdateCycleEnabled -bool NO
+    run /usr/bin/defaults write org.gnu.Emacs NSEventConcurrentProcessingEnabled -bool NO
+  '';
 
   nix = {
     distributedBuilds = true;

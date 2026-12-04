@@ -6,11 +6,24 @@
   ...
 }:
 
+let
+  sandboxedPi = pkgs.writeShellScriptBin "pi" ''
+    exec ${lib.getExe pkgs.nono} run --profile pi -- ${lib.getExe pkgs.pi-coding-agent} "$@"
+  '';
+in
 {
   imports = [ ./packages ];
   programs.pi-coding-agent = {
     enable = true;
-    package = pkgs.pi-coding-agent;
+    # Herdr restores sessions by running `pi` from PATH, not via a shell alias.
+    package = pkgs.symlinkJoin {
+      name = "pi-coding-agent-sandboxed-${lib.getVersion pkgs.pi-coding-agent}";
+      inherit (pkgs.pi-coding-agent) meta;
+      paths = [ pkgs.pi-coding-agent ];
+      postBuild = ''
+        ln -sfn ${lib.getExe sandboxedPi} "$out/bin/pi"
+      '';
+    };
     extraPackages = [
       pkgs.python3
     ];

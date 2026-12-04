@@ -4,6 +4,46 @@
   pkgs,
   ...
 }:
+let
+  openEmacs = pkgs.writeShellScript "herdr-open-emacs" ''
+    cd -- "''${HERDR_ACTIVE_PANE_CWD:-.}" || exit 1
+    lisp_string() { ${lib.getExe pkgs.jq} -cn --arg value "$1" '$value'; }
+    directory=$(lisp_string "$PWD") || exit 1
+
+    case "$1" in
+      file)
+        if root=$(${lib.getExe pkgs.git} rev-parse --show-toplevel 2>/dev/null); then
+          cd -- "$root" || exit 1
+        fi
+        IFS= read -r -d "" file < <(
+          ${lib.getExe pkgs.fd} --type f --hidden --exclude .git --print0 |
+            ${lib.getExe pkgs.fzf} --read0 --print0 --no-multi --prompt 'File> '
+        ) || exit 0
+        file=$(lisp_string "$PWD/$file") || exit 1
+        action="(find-file $file)"
+        ;;
+      magit) action="(magit-status directory)" ;;
+      *) exit 2 ;;
+    esac
+
+    unset ALTERNATE_EDITOR
+    # Use eval only: --reuse-frame can create a frame, which Doom gives its own workspace.
+    exec emacsclient --no-wait --suppress-output --eval "
+      (let ((frame (seq-find (lambda (f) (and (display-graphic-p f) (not (frame-parent f))))
+                             (frame-list))))
+        (unless frame (user-error \"Open an Emacs frame first\"))
+        (with-selected-frame frame
+          (let* ((directory (file-name-as-directory $directory))
+                 (default-directory directory))
+            (require 'projectile)
+            (when-let* ((root (projectile-project-root)))
+              (let ((+workspaces-on-switch-project-behavior t)
+                    (current-prefix-arg '(4)))
+                (+workspaces-switch-to-project-h root)))
+            $action)
+          (select-frame-set-input-focus frame)))"
+  '';
+in
 {
   programs.herdr = {
     enable = true;
@@ -14,9 +54,17 @@
       onboarding = false;
       theme = {
         name = "terminal";
-        auto_switch = true;
+        auto_switch = false; # Keep the host terminal palette in both appearances.
       };
-      ui.tab_bar_position = "bottom";
+      ui = {
+        tab_bar_position = "bottom";
+        prompt_new_tab_name = false;
+        pane_outer_borders = true;
+        pane_gaps = false;
+        pane_scrollbars = false;
+        sidebar_start_collapsed = true;
+        sidebar_collapsed_mode = "compact";
+      };
       terminal = {
         default_shell = "${pkgs.fish}/bin/fish";
         new_cwd = "follow";
@@ -63,26 +111,23 @@
               # Send Enter separately: pane run can leave the command unsubmitted in Fish.
               # Use exec so the split closes when Pi exits.
               "$HERDR_BIN_PATH" pane send-text "$pane" \
-                'exec env HERDR_AGENT=pi nono run --profile pi -- pi --model "$HERDR_PI_MODEL"' || exit 1
+                'exec env HERDR_AGENT=pi pi --model "$HERDR_PI_MODEL"' || exit 1
               exec "$HERDR_BIN_PATH" pane send-keys "$pane" enter
             '';
           }
           {
+            key = "prefix+alt+f";
+            type = "popup";
+            description = "Pick a file with fzf and edit it in Emacs";
+            command = "${openEmacs} file";
+            width = "80%";
+            height = "80%";
+          }
+          {
             key = "prefix+alt+m";
             type = "shell";
-            description = "Open Magit in graphical Emacs for the focused pane";
-            command = ''
-              cd -- "''${HERDR_ACTIVE_PANE_CWD:-.}" || exit 1
-              unset ALTERNATE_EDITOR
-              exec emacsclient --reuse-frame --suppress-output --eval '
-                (progn
-                  (require (quote magit))
-                  (let ((repo (magit-toplevel default-directory)))
-                    (unless repo
-                      (user-error "Not inside a Git repository"))
-                    (magit-status repo)
-                    (select-frame-set-input-focus (selected-frame))))'
-            '';
+            description = "Open Magit in the Emacs project workspace";
+            command = "${openEmacs} magit";
           }
         ];
       };

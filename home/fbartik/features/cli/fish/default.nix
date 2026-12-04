@@ -143,6 +143,13 @@ in
         function fish_right_prompt; end
         function fish_greeting; end
         function fish_title; end
+      else
+        # Keep the built-in prompt synchronous, but compute its Git segment in a worker.
+        set -g async_prompt_functions fish_vcs_prompt
+        set -g async_prompt_inherit_variables __fish_git_prompt_showcolorhints
+        # direnv-instant uses SIGUSR1 to tell fish to load the environment.
+        set -g async_prompt_signal_number SIGUSR2
+        source ${pkgs.fishPlugins.async-prompt.src}/conf.d/__async_prompt.fish
       end
     '';
   };

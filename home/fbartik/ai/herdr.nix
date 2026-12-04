@@ -46,8 +46,8 @@
         command = [
           {
             key = "prefix+alt+p";
-            type = "pane";
-            description = "Open sandboxed Pi with the session's model";
+            type = "shell";
+            description = "Open sandboxed Pi in a split to the right";
             command = ''
               # The command's socket identifies the active session, even with multiple sessions running.
               case "''${HERDR_SOCKET_PATH:-}" in
@@ -56,9 +56,15 @@
                 *) printf '%s\n' 'Open Pi from the personal or work Herdr session.' >&2; exit 1 ;;
               esac
               cd -- "''${HERDR_ACTIVE_PANE_CWD:-.}" || exit 1
-              # Herdr sees the nono wrapper as the foreground process.
-              export HERDR_AGENT=pi
-              exec nono run --profile pi -- pi --model "$model"
+              # Herdr's pane binding opens zoomed; split the originating pane explicitly.
+              split=$("$HERDR_BIN_PATH" pane split --pane "$HERDR_ACTIVE_PANE_ID" \
+                --direction right --focus --cwd "$PWD" --env "HERDR_PI_MODEL=$model") || exit 1
+              pane=$(printf '%s\n' "$split" | ${pkgs.jq}/bin/jq -er '.result.pane.pane_id') || exit 1
+              # Send Enter separately: pane run can leave the command unsubmitted in Fish.
+              # Use exec so the split closes when Pi exits.
+              "$HERDR_BIN_PATH" pane send-text "$pane" \
+                'exec env HERDR_AGENT=pi nono run --profile pi -- pi --model "$HERDR_PI_MODEL"' || exit 1
+              exec "$HERDR_BIN_PATH" pane send-keys "$pane" enter
             '';
           }
           {

@@ -40,8 +40,7 @@ in
       defaultProvider = "openwebui";
       enabledModels = lib.unique (
         lib.optional (config.services.ai.workModel != null) config.services.ai.workModel
-        ++ config.services.ai.personalModel
-
+        ++ [ config.services.ai.personalModel ]
       );
       tuiMode = "regular";
     };

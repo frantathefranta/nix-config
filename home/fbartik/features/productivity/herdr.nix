@@ -41,19 +41,19 @@
         command = [
           {
             key = "prefix+alt+m";
-            type = "popup";
-            description = "Open Magit for the focused pane";
-            width = "90%";
-            height = "90%";
+            type = "shell";
+            description = "Open Magit in graphical Emacs for the focused pane";
             command = ''
               cd -- "''${HERDR_ACTIVE_PANE_CWD:-.}" || exit 1
-              exec emacsclient --tty --suppress-output --eval '
+              unset ALTERNATE_EDITOR
+              exec emacsclient --reuse-frame --suppress-output --eval '
                 (progn
                   (require (quote magit))
                   (let ((repo (magit-toplevel default-directory)))
-                    (if repo
-                        (magit-status repo)
-                      (user-error "Not inside a Git repository"))))'
+                    (unless repo
+                      (user-error "Not inside a Git repository"))
+                    (magit-status repo)
+                    (select-frame-set-input-focus (selected-frame))))'
             '';
           }
         ];

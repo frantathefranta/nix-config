@@ -646,11 +646,11 @@
         "search": "search"
       },
       "locked": {
-        "lastModified": 1794306576,
-        "narHash": "sha256-TnyUDzG0uy83a3gWpK329hMqk05TalvdikrpVLml26M=",
+        "lastModified": 1796171421,
+        "narHash": "sha256-ZwLvY9uTUBJ1/zd+/TDCFzXFabKIDkwrSq6TDoEI2RQ=",
         "owner": "wavelens",
         "repo": "gobgp.nix",
-        "rev": "69436392d633f7592341d1996190f758642fc52f",
+        "rev": "02d8c3b17c047aa3f2b0ccd65d51191b77239c0c",
         "type": "github"
       },
       "original": {

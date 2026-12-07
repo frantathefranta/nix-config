@@ -9,7 +9,6 @@
 {
   imports = [
     inputs.sops-nix.homeManagerModules.sops
-    inputs.direnv-instant.homeModules.direnv-instant
     ./atuin.nix
     ./bat.nix
     ./fzf.nix

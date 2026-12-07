@@ -56,11 +56,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    direnv-instant = {
-      url = "github:Mic92/direnv-instant";
-      inputs.nixpkgs.follows = "nixpkgs";
-
-    };
     nnf.url = "github:thelegy/nixos-nftables-firewall";
     quadlet-nix.url = "github:SEIAROTg/quadlet-nix";
     nixos-dns = {

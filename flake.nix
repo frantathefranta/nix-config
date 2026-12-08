@@ -72,7 +72,7 @@
     };
     # Cloud hosts (cloud.franta.us) live in a separate repo, pulled in as a plain
     # source (flake = false) so its flake input graph stays out of our lock.
-    # Only the host list is read from its flake.nix.
+    # Read host directories for ssm and the nix-oci host key for Hydra.
     nix-cloud-src = {
       url = "git+https://git.franta.us/franta/nix-cloud";
       flake = false;

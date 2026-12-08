@@ -64,12 +64,21 @@ in
       onboarding = false;
       theme = {
         name = "terminal";
-        auto_switch = false; # Keep the host terminal palette in both appearances.
+        auto_switch = false;
+        # Match tmux Nova's bar and inactive tabs. Herdr uses panel_bg as
+        # active-tab text, so lighten Nova's blue to keep the label readable.
+        custom = {
+          panel_bg = "#44475a";
+          surface0 = "#44475a";
+          overlay0 = "#f8f8f2";
+          overlay1 = "#f8f8f2";
+          accent = "#aab6df";
+        };
       };
       ui = {
         tab_bar_position = "bottom";
         prompt_new_tab_name = false;
-        pane_outer_borders = true;
+        pane_outer_borders = false;
         pane_gaps = false;
         pane_scrollbars = false;
         sidebar_start_collapsed = true;

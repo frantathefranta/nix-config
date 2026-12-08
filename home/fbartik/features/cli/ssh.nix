@@ -10,34 +10,19 @@ let
   nixosConfigs = builtins.attrNames outputs.nixosConfigurations;
   hostnames = lib.unique nixosConfigs;
 
-  # Cloud hosts (cloud.franta.us) are managed by a separate repo, pulled in as a
-  # plain source (flake = false) so its flake input graph stays out of our lock.
-  # Its enabled hosts are the `serverHosts = [ ... ]` list in nix-cloud/flake.nix,
-  # which we read straight from source (commented-out entries are skipped).
-  readServerHosts = flakeNix:
-    let
-      parts = lib.splitString "serverHosts = [" (builtins.readFile flakeNix);
-      body =
-        if lib.length parts > 1
-        then lib.head (lib.splitString "]" (lib.elemAt parts 1))
-        else "";
-      extract = line:
-        let
-          t = lib.trim line;
-        in
-          if t == "" || lib.hasPrefix "#" t
-          then null
-          else builtins.match "\"([^\"]+)\"" t;
-    in
-    lib.flatten (lib.filter (x: x != null) (map extract (lib.splitString "\n" body)));
-
+  # Match nix-cloud's serverHosts discovery without evaluating its flake.
   # Cloud hosts are only reachable as <name>.cloud.franta.us (user admin).
   cloudHosts =
     let
-      hosts = readServerHosts (inputs.nix-cloud-src + "/flake.nix");
+      hostsDir = inputs.nix-cloud-src + "/hosts";
+      hosts = builtins.attrNames (
+        lib.filterAttrs (
+          name: type: type == "directory" && name != "common" && builtins.pathExists (hostsDir + "/${name}/default.nix")
+        ) (builtins.readDir hostsDir)
+      );
     in
     if hosts == [ ]
-    then lib.throw "Could not parse serverHosts from nix-cloud/flake.nix (input nix-cloud-src); did its format change?"
+    then throw "No cloud host configurations found in nix-cloud-src/hosts"
     else hosts;
 
   # ssm (Secure Shell Manager) is not in nixpkgs, so build it from source. The

@@ -9,7 +9,7 @@
     containerConfig = {
       name = "go2rtc";
       pod = config.virtualisation.quadlet.pods.home-assistant.ref;
-      image = "ghcr.io/alexxit/go2rtc:1.9.15";
+      image = "ghcr.io/alexxit/go2rtc:1.10.0";
       environmentFiles = [ config.sops.secrets."go2rtc/env".path ];
       volumes = [ "go2rtc:/config" ];
     };

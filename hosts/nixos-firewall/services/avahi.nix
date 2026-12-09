@@ -10,6 +10,10 @@
         "lan0.20"
         "lan0.50"
       ];
+      publish = {
+        disable-publishing = false;
+        publish-addresses = true;
+      };
       reflector.enable-reflector = true;
     };
   };

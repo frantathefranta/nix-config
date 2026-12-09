@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, lib, ... }:
 
 {
   power.ups = {
@@ -55,6 +55,17 @@
       # };
     };
   };
+  services.avahi.extraServiceFiles.nut = lib.mkIf config.services.avahi.enable ''
+    <?xml version="1.0" standalone="no"?>
+    <!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+    <service-group>
+      <name replace-wildcards="yes">%h</name>
+      <service>
+        <type>_nut._tcp</type>
+        <port>3493</port>
+      </service>
+    </service-group>
+  '';
   services.prometheus.exporters.nut = {
     enable = true;
   };
@@ -78,16 +89,24 @@
       RestartSec = "10s";
     };
   };
-  networking.nftables.firewall.rules.allow_nut_access = {
-    from = [
-      "iot"
-      "lab_space"
-    ];
-    to = [ "fw" ];
-    allowedTCPPorts = [
-      3493
-      config.services.prometheus.exporters.nut.port
-    ];
+  networking.nftables.firewall.rules = {
+    allow_nut_access = {
+      from = [
+        "wifi"
+        "iot"
+        "lab_space"
+      ];
+      to = [ "fw" ];
+      allowedTCPPorts = [ 3493 ];
+    };
+    allow_nut_exporter = {
+      from = [
+        "iot"
+        "lab_space"
+      ];
+      to = [ "fw" ];
+      allowedTCPPorts = [ config.services.prometheus.exporters.nut.port ];
+    };
   };
   sops.secrets."nut/adminPassword" = {
     sopsFile = ../secrets.yaml;

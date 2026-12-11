@@ -8,7 +8,9 @@ let
   hostname = "hass.${config.networking.domain}";
   esphomeHostname = "esphome.${config.networking.domain}";
   inherit (config.virtualisation.quadlet.pods.home-assistant.podConfig) ip ip6;
-  vlanSubnets = config.virtualisation.quadlet.networks.ha-vlan20.networkConfig.subnets;
+  esphomeAllowedSubnets = config.virtualisation.quadlet.networks.ha-vlan20.networkConfig.subnets ++ [
+    "2600:1702:6630:3fe4::/64" # WireGuard
+  ];
   tls = "tls /certs/fullchain.pem /certs/key.pem";
   bind = "bind ${ip} [${ip6}]";
 in
@@ -48,8 +50,8 @@ in
             ${bind}
             ${tls}
             # This listener also accepts WAN IPv6 for Home Assistant.
-            @vlan20 remote_ip ${lib.concatStringsSep " " vlanSubnets}
-            handle @vlan20 {
+            @esphomeAllowed remote_ip ${lib.concatStringsSep " " esphomeAllowedSubnets}
+            handle @esphomeAllowed {
               reverse_proxy 127.0.0.1:6052
             }
             handle {

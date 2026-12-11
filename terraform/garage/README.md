@@ -71,5 +71,5 @@ bucket_permissions = {
 ```
 
 Access key secrets are only available at creation time; read them with
-`just tofu garage output -raw access_keys` and store them in sops/1Password for the
+`just tofu garage output -json access_keys` and store them in sops/1Password for the
 consuming services.

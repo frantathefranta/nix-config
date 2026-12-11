@@ -1,11 +1,13 @@
 buckets = {
-  kubernetes = {}
-  kopiur     = {}
+  kubernetes                = {}
+  kopiur                    = {}
+  neon-homeassistant-backup = {}
 }
 
 access_keys = {
-  kubernetes = { name = "kubernetes" }
-  kopiur     = { name = "kopiur" }
+  kubernetes                = { name = "kubernetes" }
+  kopiur                    = { name = "kopiur" }
+  neon-homeassistant-backup = { name = "neon-homeassistant-backup" }
 }
 
 bucket_permissions = {
@@ -17,5 +19,9 @@ bucket_permissions = {
   kopiur = {
     bucket = "kopiur"
     key    = "kopiur"
+  }
+  neon-homeassistant-backup = {
+    bucket = "neon-homeassistant-backup"
+    key    = "neon-homeassistant-backup"
   }
 }

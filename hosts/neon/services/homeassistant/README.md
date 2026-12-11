@@ -37,6 +37,56 @@ does not restart Matter or Caddy. Check the pod with
 update the network and pod in `default.nix` and the Caddy bind and DNS record
 in `proxy.nix`.
 
+## PostgreSQL backup
+
+Neon dumps `homeassistant` at 01:15 and keeps the latest and previous dumps
+in `/var/backup/postgresql/`. After a successful dump, Restic sends the latest
+one to a dedicated bucket on `ytterbium`'s Garage instance. Restic encrypts the
+dump before upload and keeps 7 daily, 4 weekly, and 6 monthly snapshots. The
+Garage endpoint uses HTTP; keep it on the trusted network. This job does not
+back up Home Assistant's `/config` volume.
+
+Before deploying Neon:
+
+1. Review `just tofu garage plan` and run `just tofu garage apply` to create the
+   `neon-homeassistant-backup` bucket and its scoped key.
+2. Retrieve the key from the sensitive `access_keys` OpenTofu output (see
+   [`terraform/garage/README.md`](../../../../terraform/garage/README.md)). Use
+   `sops hosts/neon/secrets.yaml` to add these entries, with the real values:
+
+   ```yaml
+   homeassistant-backup:
+     s3-env: |
+       AWS_ACCESS_KEY_ID=...
+       AWS_SECRET_ACCESS_KEY=...
+     restic-password: "..."
+   ```
+
+   Generate a strong, unique repository password and keep a recovery copy in
+   1Password. Do not put the plaintext credentials in Git.
+
+After deploying, run the dump and check that the upload also finishes:
+
+```sh
+sudo systemctl start postgresqlBackup-homeassistant.service
+sudo journalctl -f -u postgresqlBackup-homeassistant.service -u restic-backups-homeassistant-postgresql.service
+sudo restic-homeassistant-postgresql snapshots
+```
+
+If Garage was unreachable, retry the upload without dumping again with
+`sudo systemctl start restic-backups-homeassistant-postgresql.service`.
+To test recovery, fetch a snapshot from Garage and import it into an **isolated,
+disposable** PostgreSQL instance with the `homeassistant` role already created.
+The dump creates the `homeassistant` database; do not load it into the live instance.
+
+```sh
+umask 077
+sudo restic-homeassistant-postgresql dump latest /var/backup/postgresql/homeassistant.sql.gz > homeassistant.sql.gz
+# With psql pointed at the disposable instance as its PostgreSQL superuser:
+set -o pipefail
+zcat < homeassistant.sql.gz | psql -X -v ON_ERROR_STOP=1 -d postgres
+```
+
 ## MQTT
 
 Mosquitto starts with a fresh `mosquitto` named volume; old broker data is not

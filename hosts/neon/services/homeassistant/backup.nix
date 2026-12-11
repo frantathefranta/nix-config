@@ -16,7 +16,7 @@
   };
 
   services.restic.backups.homeassistant-postgresql = {
-    repository = "s3:http://s3.infra.franta.us:3900/neon-homeassistant-backup";
+    repository = "s3:http://ytterbium.infra.franta.us:3900/neon-homeassistant-backup";
     environmentFile = config.sops.secrets."homeassistant-backup/s3-env".path;
     passwordFile = config.sops.secrets."homeassistant-backup/restic-password".path;
     extraOptions = [

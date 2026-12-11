@@ -3,6 +3,7 @@
   imports = [
     inputs.quadlet-nix.nixosModules.quadlet
     ./backup.nix
+    ./esphome.nix
     ./matter.nix
     ./mosquitto.nix
     ./proxy.nix

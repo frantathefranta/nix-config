@@ -1,6 +1,16 @@
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   hostname = "hass.${config.networking.domain}";
+  esphomeHostname = "esphome.${config.networking.domain}";
+  inherit (config.virtualisation.quadlet.pods.home-assistant.podConfig) ip ip6;
+  vlanSubnets = config.virtualisation.quadlet.networks.ha-vlan20.networkConfig.subnets;
+  tls = "tls /certs/fullchain.pem /certs/key.pem";
+  bind = "bind ${ip} [${ip6}]";
 in
 {
   virtualisation.quadlet.containers.podman-caddy = {
@@ -26,11 +36,24 @@ in
           }
 
           ${hostname} {
-            bind 10.0.20.30 [2600:1702:6630:3fe1:10:0:20:30]
-            tls /certs/fullchain.pem /certs/key.pem
+            ${bind}
+            ${tls}
             reverse_proxy 127.0.0.1:8123 {
               # Keep Home Assistant's trusted-proxy list limited to loopback.
               header_up X-Forwarded-For {client_ip}
+            }
+          }
+
+          ${esphomeHostname} {
+            ${bind}
+            ${tls}
+            # This listener also accepts WAN IPv6 for Home Assistant.
+            @vlan20 remote_ip ${lib.concatStringsSep " " vlanSubnets}
+            handle @vlan20 {
+              reverse_proxy 127.0.0.1:6052
+            }
+            handle {
+              respond 403
             }
           }
         ''}:/etc/caddy/Caddyfile:ro"
@@ -43,6 +66,7 @@ in
     acceptTerms = true;
     defaults.email = "fb@franta.us";
     certs.${hostname} = {
+      extraDomainNames = [ esphomeHostname ];
       dnsProvider = "cloudflare";
       dnsResolver = "1.1.1.1:53";
       environmentFile = config.sops.secrets."acme/cloudflare".path;
@@ -54,8 +78,8 @@ in
     sopsFile = ../../secrets.yaml;
   };
 
-  networking.domains.subDomains.${hostname} = {
-    a.data = [ "10.0.20.30" ];
-    aaaa.data = [ "2600:1702:6630:3fe1:10:0:20:30" ];
-  };
+  networking.domains.subDomains = lib.genAttrs [ hostname esphomeHostname ] (_: {
+    a.data = [ ip ];
+    aaaa.data = [ ip6 ];
+  });
 }

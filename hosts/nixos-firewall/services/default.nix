@@ -5,6 +5,7 @@
     ./lldpd.nix
     # ./firewall
     ./firewall-alternate
+    ./homeassistant-proxy.nix
     ./powerdns.nix
     ./dhcp.nix
     ./udpbroadcastrelay.nix

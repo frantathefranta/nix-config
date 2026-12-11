@@ -4,14 +4,14 @@
 }: let
   pisubAgents = pkgs.buildPiPackage {
     pname = "pi-subagents";
-    version = "0.89.0";
+    version = "0.90.0";
     src = pkgs.fetchFromGitHub {
       owner = "nicobailon";
       repo = "pi-subagents";
-      rev = "4aa4ddb0ecb7ad56a6c9e56c96f39f7877a1550f";
-      hash = "sha256-DTe0j9JQfsXD3O9eeu/Tz7cnvsdM2bjtn63wqHYphu8=";
+      rev = "f8248a7d0851df3dec8313764bd0be89d261003d";
+      hash = "sha256-I8vK89gZ2o6nTL3N0vvE2/BHJVGJMS4m/VspBlsGYvE=";
     };
-    npmDepsHash = "sha256-McLpOJ6UOsEtT265xG/iK7MafoieV5cPL6hYWWj+Z8k=";
+    npmDepsHash = "sha256-JCa1btDHqg3rXQ4lby6K5lNtc8sP4XKj+8jc63lXtkg=";
   };
 in {
   programs.pi-coding-agent.settings.packages = [pisubAgents];

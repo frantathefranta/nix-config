@@ -73,7 +73,7 @@
       containerConfig = {
         name = "home-assistant";
         pod = config.virtualisation.quadlet.pods.home-assistant.ref;
-        image = "ghcr.io/home-assistant/home-assistant:2026.12.1";
+        image = "ghcr.io/home-assistant/home-assistant:2026.12.2";
         environments.TZ = config.time.timeZone;
         volumes = [
           "home-assistant:/config"

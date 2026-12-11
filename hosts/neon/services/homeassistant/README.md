@@ -5,16 +5,25 @@ not delete `/var/lib/hass` or the old `hass` database.
 
 Onboard directly at <http://10.0.20.30:8123> on VLAN 20. In **Settings → System
 → Network → HTTP server**, enable **Trust X-Forwarded-For** and add `127.0.0.1`
-to **Trusted proxies**. Restart Home Assistant if prompted. Caddy shares
-Home Assistant's network namespace and proxies over loopback.
+to **Trusted proxies**. Restart Home Assistant if prompted.
 
-Apply the `hass.infra.franta.us` DNS change with `just update-dns-doit` after
-reviewing `just update-dns`. The name resolves to `10.0.20.30` and
-`2600:1702:6630:3fe1:10:0:20:30`. Use <https://hass.infra.franta.us> once the
-ACME certificate is ready. Caddy does not filter client source addresses;
-reachability from other networks depends on routing and firewall policy.
+Review `just update-dns` before applying LAN DNS with `just update-dns-doit`.
 
-Home Assistant generates its own configuration in the writable Podman volume `home-assistant`, mounted at `/config`. It uses SQLite until you configure PostgreSQL. After the first start, open the generated file on neon:
+### WAN HTTPS staging
+
+Deploy Neon first, then `nixos-firewall`. Leave public DNS unpublished until
+both paths pass. Deploying the firewall exposes the service even before DNS
+publication. Once both certificates are ready, test from outside the LAN
+(`WAN_IPV4` is the firewall's public IPv4):
+
+```sh
+name=hass.infra.franta.us
+curl -4 --resolve "$name:443:$WAN_IPV4" "https://$name/"
+curl -6 --resolve "$name:443:[2600:1702:6630:3fe1:10:0:20:30]" "https://$name/"
+```
+
+Home Assistant defaults to SQLite. To switch to PostgreSQL, open the generated
+configuration on Neon after the first start:
 
 ```sh
 sudoedit "$(sudo podman volume inspect --format '{{.Mountpoint}}' home-assistant)/configuration.yaml"
@@ -27,24 +36,16 @@ recorder:
   db_url: "postgresql://homeassistant@/homeassistant?host=/run/postgresql"
 ```
 
-PostgreSQL uses peer authentication over the mounted Unix socket. Recorder history collected in SQLite before the switch is not migrated.
+Recorder history collected in SQLite before the switch is not migrated.
 
-Quadlet manages the `ha-vlan20` macvlan and the `home-assistant` pod. The pod
-owns the dual-stack addresses and shared loopback; restarting Home Assistant
-does not restart Matter or Caddy. Check the pod with
-`systemctl status home-assistant-pod` and the application with
-`journalctl -u podman-home-assistant -b`. If VLAN 20's IPv6 prefix changes,
-update the network and pod in `default.nix` and the Caddy bind and DNS record
-in `proxy.nix`.
+Check the pod with `systemctl status home-assistant-pod` and the application
+with `journalctl -u podman-home-assistant -b`. If VLAN 20's IPv6 prefix
+changes, update the pod address, Caddy bind, DNS record, and WAN forwarding rule.
 
 ## PostgreSQL backup
 
-Neon dumps `homeassistant` at 01:15 and keeps the latest and previous dumps
-in `/var/backup/postgresql/`. After a successful dump, Restic sends the latest
-one to a dedicated bucket on `ytterbium`'s Garage instance. Restic encrypts the
-dump before upload and keeps 7 daily, 4 weekly, and 6 monthly snapshots. The
-Garage endpoint uses HTTP; keep it on the trusted network. This job does not
-back up Home Assistant's `/config` volume.
+Keep the Garage endpoint on the trusted network. Back up Home Assistant's
+`/config` volume separately.
 
 Before deploying Neon:
 
@@ -89,41 +90,31 @@ zcat < homeassistant.sql.gz | psql -X -v ON_ERROR_STOP=1 -d postgres
 
 ## MQTT
 
-Mosquitto starts with a fresh `mosquitto` named volume; old broker data is not
-imported. Add the MQTT integration in Home Assistant with broker `127.0.0.1`
-and port `1883`.
-Point external MQTT clients at `10.0.20.30:1883` (or
-`[2600:1702:6630:3fe1:10:0:20:30]:1883`). Anonymous access is unchanged;
-do not expose port `1883` to untrusted networks.
+Old broker data is not imported. Add the MQTT integration in Home Assistant
+with broker `127.0.0.1` and port `1883`. Do not expose MQTT to untrusted networks.
 
 ## go2rtc
 
-go2rtc runs in the pod. For Home Assistant's external go2rtc integration, use
-`http://127.0.0.1:1984`. HomeKit clients discover the cameras on VLAN 20; WebRTC
-uses port `8555` on the pod addresses. The pod must be able to reach the camera
-addresses on VLAN 50.
+For Home Assistant's external go2rtc integration, use `http://127.0.0.1:1984`.
+The pod must be able to reach the camera addresses on VLAN 50.
 
 Before deploying, run `sudo podman volume create --ignore go2rtc` on neon.
 Use `sudo podman volume inspect --format '{{.Mountpoint}}' go2rtc` to find
 the directory and place your writable `go2rtc.yaml` there. The image reads it
 at `/config/go2rtc.yaml`. Copy any HomeKit pairings you want to keep from
-`/var/lib/private/go2rtc/state.yaml`. Nix does not seed or overwrite either file.
-`${REOLINK_PASSWORD}` is still supplied through the SOPS environment file.
+`/var/lib/private/go2rtc/state.yaml`.
 
 ## Matter
 
 In the new Home Assistant instance, add the Matter integration, select the
-existing-server option, and enter `ws://127.0.0.1:5580/ws`. The Matter Server
-container shares the pod's macvlan network namespace, so the WebSocket is
-loopback-only while Matter discovery uses VLAN 20 directly. The
-`matter-server` volume stores a fresh fabric; the native server's fabric is
-not imported.
+existing-server option, and enter `ws://127.0.0.1:5580/ws`. The native server's
+fabric is not imported.
 
 Commission with the phone, Matter device (for Wi-Fi), and Thread border router
 (for Thread) on VLAN 20. This setup requires local IPv6 multicast and, for
-Thread, a reachable border router advertising the Thread routes. No host
-Bluetooth adapter is passed through; use the Companion app for commissioning.
-The standalone container setup is not officially supported upstream.
+Thread, a reachable border router advertising the Thread routes. Use the
+Companion app for commissioning. Upstream does not officially support the
+standalone container setup.
 
 Check `journalctl -u podman-matter-server -b` if the integration cannot
 connect. For Thread routing, check `sudo podman exec home-assistant ip -6

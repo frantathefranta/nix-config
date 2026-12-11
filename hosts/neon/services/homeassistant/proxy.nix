@@ -19,12 +19,19 @@ in
           {
             admin off
             auto_https disable_redirects
+            servers {
+              trusted_proxies static 10.0.20.1/32
+              trusted_proxies_strict
+            }
           }
 
           ${hostname} {
             bind 10.0.20.30 [2600:1702:6630:3fe1:10:0:20:30]
             tls /certs/fullchain.pem /certs/key.pem
-            reverse_proxy 127.0.0.1:8123
+            reverse_proxy 127.0.0.1:8123 {
+              # Keep Home Assistant's trusted-proxy list limited to loopback.
+              header_up X-Forwarded-For {client_ip}
+            }
           }
         ''}:/etc/caddy/Caddyfile:ro"
         "${config.security.acme.certs.${hostname}.directory}:/certs:ro"

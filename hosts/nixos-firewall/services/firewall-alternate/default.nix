@@ -46,7 +46,7 @@ in
         # Torrent ports
         "iifname wan0 tcp dport 18903 dnat ip to 10.33.40.63"
         "iifname wan0 tcp dport 51413 dnat ip to 10.33.40.64"
-        "iifname wan0 tcp dport 51414 dnat ip to 10.33.40.65"
+        "iifname wan0 tcp dport 18904 dnat ip to 10.33.40.67"
       ];
     };
     nftables.firewall = {
@@ -129,13 +129,13 @@ in
           ipv4Addresses = [ "10.33.40.63" ];
           ipv6Addresses = [ "2600:1702:6630:3fef:4040:2:0:63" ];
         };
+        qbittorrent-music = {
+          ipv4Addresses = [ "10.33.40.67" ];
+          ipv6Addresses = [ "2600:1702:6630:3fef:4040:2:0:67" ];
+        };
         transmission_jeopardy = {
           ipv4Addresses = [ "10.33.40.64" ];
           ipv6Addresses = [ "2600:1702:6630:3fef:4040:2:0:64" ];
-        };
-        transmission_music = {
-          ipv4Addresses = [ "10.33.40.65" ];
-          ipv6Addresses = [ "2600:1702:6630:3fef:4040:2:0:65" ];
         };
         envoy_forgejo = {
           ipv6Addresses = [
@@ -275,15 +275,15 @@ in
           to = [ "qbittorrent" ];
           allowedTCPPorts = [ 18903 ];
         };
+        allow_qbittorrent_music = {
+          from = [ "untrusted" ];
+          to = [ "qbittorrent-music" ];
+          allowedTCPPorts = [ 18904 ];
+        };
         allow_transmission_jeopardy = {
           from = [ "untrusted" ];
           to = [ "transmission_jeopardy" ];
           allowedTCPPorts = [ 51413 ];
-        };
-        allow_transmission_music = {
-          from = [ "untrusted" ];
-          to = [ "transmission_music" ];
-          allowedTCPPorts = [ 51414 ];
         };
         allow_envoy_forgejo = {
           from = [ "untrusted" ];

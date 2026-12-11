@@ -51,7 +51,7 @@ in
     if set -q HERDR_PI_MODEL
       set -l model "$HERDR_PI_MODEL"
       set -e HERDR_PI_MODEL
-      exec env HERDR_AGENT=pi pi --model "$model"
+      exec pi --model "$model"
     end
   '';
 

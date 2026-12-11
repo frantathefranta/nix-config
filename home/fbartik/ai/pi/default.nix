@@ -8,6 +8,10 @@
 
 let
   sandboxedPi = pkgs.writeShellScriptBin "pi" ''
+    # Herdr sees nono in the foreground, including when it restores a Pi session.
+    if [ "''${HERDR_ENV:-}" = 1 ]; then
+      export HERDR_AGENT=pi
+    fi
     exec ${lib.getExe pkgs.nono} run --profile pi --allow-cwd -- ${lib.getExe pkgs.pi-coding-agent} "$@"
   '';
 in

@@ -245,11 +245,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1795682695,
-        "narHash": "sha256-DE3H3SPxiZi+XCNEHyxbPJtrbkO2DfOyc5mrvmBK+s4=",
+        "lastModified": 1796892006,
+        "narHash": "sha256-NPV3hDMfPzpJmw0XSXP7DL73WTCZJhAjEiBfh3CiaTo=",
         "owner": "ArthurHeymans",
         "repo": "emacs-tramp-rpc",
-        "rev": "f960ce3342047d46065b4608d65f52a7e8da4d21",
+        "rev": "0f6c1502cde2336f1072d2660d6d98618597afec",
         "type": "github"
       },
       "original": {

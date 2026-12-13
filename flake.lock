@@ -895,11 +895,11 @@
     "nix-cloud-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1796522701,
-        "narHash": "sha256-RIbwah2MGlWcyiP7oGRzA3v6aSGOoDKu74+IeYEFQ5Y=",
+        "lastModified": 1797127585,
+        "narHash": "sha256-glz6ymmR3tx+hVRolvGPD1AIT8EgDrjrniEIIXSl+Bc=",
         "ref": "refs/heads/main",
-        "rev": "ad8e77df00e90adf70c2b1766f596d5ab46ecb81",
-        "revCount": 806,
+        "rev": "20605f8968f4771f647750f487d35d5426f5fd4f",
+        "revCount": 823,
         "type": "git",
         "url": "https://git.franta.us/franta/nix-cloud"
       },

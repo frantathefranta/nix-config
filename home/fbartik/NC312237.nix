@@ -29,6 +29,7 @@
     puppet-lint
     r10k
     bundler
+    inputs.llm-agents.packages.aarch64-darwin.hermes-desktop
   ];
   programs.ghostty = {
     enable = true;
@@ -73,14 +74,16 @@
     run /usr/bin/defaults write org.gnu.Emacs NSApplicationUpdateCycleEnabled -bool NO
     run /usr/bin/defaults write org.gnu.Emacs NSEventConcurrentProcessingEnabled -bool NO
   '';
-
   nix = {
     distributedBuilds = true;
     buildMachines = [
       {
         hostName = "hydrogen.infra.franta.us";
         protocol = "ssh-ng";
-        systems = [ "x86_64-linux" "aarch64-linux" ];
+        systems = [
+          "x86_64-linux"
+          "aarch64-linux"
+        ];
         sshUser = "fbartik";
         sshKey = "/etc/ssh/ssh_host_ed25519_key";
       }
@@ -93,6 +96,13 @@
         sshKey = "/etc/ssh/ssh_host_ed25519_key";
       }
     ];
+    settings = {
+      # For MacOS-specific binaries
+      extra-substituters = [ "https://cache.numtide.com" ];
+      extra-trusted-public-keys = [
+        "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
+      ];
+    };
   };
   # TODO: Consider adding https://github.com/DivitMittal/hammerspoon-nix
 

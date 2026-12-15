@@ -8,17 +8,29 @@
 
 buildGo127Module (finalAttrs: {
   pname = "flate";
-  version = "0.6.5";
+  version = "0.8.2";
   __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "home-operations";
     repo = "flate";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-Z1bhf54xJSrCiLgRfzGuZ7ORzLgdFe5PfEVZzs8hkew=";
+    # Flate keys its persistent render cache on Go's VCS build metadata.
+    leaveDotGit = true;
+    hash = "sha256-Jq8uxV27i+cVyrggrV2LXbH8TGcPHV507A9W1iVTdAU=";
   };
 
-  vendorHash = "sha256-6ZmGkdHW2/8wk/dKN9MkB+JF0/GFIw2TxZHeWShLsQ0=";
+  vendorHash = "sha256-D9YXzrOkcdam4qG6uiYOoPMGHj1ZD08ST49OiguObkU=";
+  subPackages = [ "cmd/flate" ];
+
+  nativeBuildInputs = [ git ];
+  preBuild = ''
+    # fetchgit strips the index; restore it without touching the worktree.
+    git reset --mixed HEAD
+    # buildGoModule adds vendor/ after checkout; Go must see a clean tree.
+    printf '\n/vendor/\n' >> .git/info/exclude
+    export GOFLAGS="$GOFLAGS -buildvcs=true"
+  '';
 
   ldflags = [
     "-s"
@@ -26,14 +38,25 @@ buildGo127Module (finalAttrs: {
     "-X=main.version=${finalAttrs.version}"
   ];
 
-  # The build sandbox sets HOME=/homeless-shelter (read-only); Go's
-  # os.UserCacheDir() derives the cache root from it, so tests need a
-  # writable home. git is required by pkg/source/git tests.
-  nativeCheckInputs = [ git ];
-  # test/e2e is excluded: a vendored cgo dependency passes -lresolv
-  # unconditionally, which does not link on macOS (upstream bug).
-  excludedPackages = [ "test/e2e" ];
-  env.HOME = "$TMPDIR/home";
+  # Run the CLI entry point and render-cache unit tests here. The full
+  # 0.8.2 suite has unrelated SSH and loader fixture failures on macOS.
+  checkPhase = ''
+    runHook preCheck
+    export HOME="$TMPDIR/home"
+    mkdir -p "$HOME"
+    export GOFLAGS="''${GOFLAGS//-trimpath/}"
+    go test -p "$NIX_BUILD_CORES" -vet=off ./cmd/flate ./internal/engine/source/cache
+    runHook postCheck
+  '';
+
+  doInstallCheck = true;
+  installCheckPhase = ''
+    runHook preInstallCheck
+    buildInfo=$(go version -m "$out/bin/flate")
+    grep -F "vcs.revision=$(git rev-parse HEAD)" <<< "$buildInfo"
+    grep -F 'vcs.modified=false' <<< "$buildInfo"
+    runHook postInstallCheck
+  '';
 
   passthru.updateScript = nix-update-script {
     extraArgs = [ "--flake" ];

@@ -45,7 +45,7 @@ in
         "iifname wan0 udp dport { 40002, 44069 } dnat ip to ${(ipamOf "qotom").ipv4}" # Qotom wireguard to R2s and Mikrotik
         # Torrent ports
         "iifname wan0 tcp dport 18903 dnat ip to 10.33.40.63"
-        "iifname wan0 tcp dport 51413 dnat ip to 10.33.40.64"
+        "iifname wan0 tcp dport 18905 dnat ip to 10.33.40.66"
         "iifname wan0 tcp dport 18904 dnat ip to 10.33.40.67"
       ];
     };
@@ -133,9 +133,9 @@ in
           ipv4Addresses = [ "10.33.40.67" ];
           ipv6Addresses = [ "2600:1702:6630:3fef:4040:2:0:67" ];
         };
-        transmission_jeopardy = {
-          ipv4Addresses = [ "10.33.40.64" ];
-          ipv6Addresses = [ "2600:1702:6630:3fef:4040:2:0:64" ];
+        qbittorrent-jeopardy = {
+          ipv4Addresses = [ "10.33.40.66" ];
+          ipv6Addresses = [ "2600:1702:6630:3fef:4040:2:0:66" ];
         };
         envoy_forgejo = {
           ipv6Addresses = [
@@ -280,10 +280,10 @@ in
           to = [ "qbittorrent-music" ];
           allowedTCPPorts = [ 18904 ];
         };
-        allow_transmission_jeopardy = {
+        allow_qbittorrent_jeopardy = {
           from = [ "untrusted" ];
-          to = [ "transmission_jeopardy" ];
-          allowedTCPPorts = [ 51413 ];
+          to = [ "qbittorrent-jeopardy" ];
+          allowedTCPPorts = [ 18905 ];
         };
         allow_envoy_forgejo = {
           from = [ "untrusted" ];

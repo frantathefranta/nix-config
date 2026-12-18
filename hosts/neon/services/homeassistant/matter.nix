@@ -5,7 +5,7 @@
     containerConfig = {
       name = "matter-server";
       pod = config.virtualisation.quadlet.pods.home-assistant.ref;
-      image = "ghcr.io/matter-js/matterjs-server:1.6.1";
+      image = "ghcr.io/matter-js/matterjs-server:1.6.2";
       environments = {
         LISTEN_ADDRESS = "127.0.0.1";
         PRIMARY_INTERFACE = "eth0";

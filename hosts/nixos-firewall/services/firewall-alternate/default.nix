@@ -145,7 +145,10 @@ in
         };
         hass = {
           ipv4Addresses = [
-            "10.0.50.30"
+            "10.0.20.30"
+          ];
+          ipv6Addresses = [
+            "2600:1702:6630:3fe1:10:0:20:30"
           ];
         };
         xbox = {
@@ -269,6 +272,12 @@ in
           to = [ "xbox" ];
           allowedTCPPorts = [ 3074 ];
           allowedUDPPorts = [ 3074 ];
+        };
+        allow_webrtc_to_hass_go2rtc = {
+          from = [ "untrusted" ];
+          to = [ "hass" ];
+          allowedTCPPorts = [ 8555 ];
+          allowedUDPPorts = [ 8555 ];
         };
         allow_qbittorrent = {
           from = [ "untrusted" ];

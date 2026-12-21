@@ -5,7 +5,7 @@
     containerConfig = {
       name = "esphome";
       pod = config.virtualisation.quadlet.pods.home-assistant.ref;
-      image = "ghcr.io/esphome/esphome:2026.12.1";
+      image = "ghcr.io/esphome/esphome:2026.12.2";
       exec = [
         "dashboard"
         "/config"

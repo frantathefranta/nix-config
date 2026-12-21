@@ -122,6 +122,8 @@
     macAddress = "18:5a:58:c2:74:63";
   };
 
+  services.prometheus.exporters.node.listenAddress = "0.0.0.0";
+
   time.timeZone = "America/Detroit";
   system.stateVersion = "26.05";
 }

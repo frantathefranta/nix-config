@@ -7,7 +7,7 @@
 }:
 
 let
-  sandboxedPi = pkgs.writeShellScriptBin "pi" ''
+  piWithNono = pkgs.writeShellScriptBin "pi-nono" ''
     # Herdr sees nono in the foreground, including when it restores a Pi session.
     if [ "''${HERDR_ENV:-}" = 1 ]; then
       export HERDR_AGENT=pi
@@ -20,14 +20,7 @@ in
   programs.pi-coding-agent = {
     enable = true;
     # Herdr restores sessions by running `pi` from PATH, not via a shell alias.
-    package = pkgs.symlinkJoin {
-      name = "pi-coding-agent-sandboxed-${lib.getVersion pkgs.pi-coding-agent}";
-      inherit (pkgs.pi-coding-agent) meta;
-      paths = [ pkgs.pi-coding-agent ];
-      postBuild = ''
-        ln -sfn ${lib.getExe sandboxedPi} "$out/bin/pi"
-      '';
-    };
+    package = pkgs.pi-coding-agent;
     extraPackages = [
       pkgs.python3
     ];
@@ -55,6 +48,7 @@ in
     OPENWEBUI_BASE_URL = "https://pzs0708.ai-alpha.osc.edu/api";
   };
   home.packages = [
+    piWithNono
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi-acp
   ];
 }

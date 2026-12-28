@@ -63,9 +63,9 @@ in
         a.data = [ "10.32.10.210" ];
         aaaa.data = [ "${dSubnet}:ba85:84ff:feb9:446e" ];
       };
-      "eth-ex3400" = {
-        a.data = [ "10.32.10.204" ];
-        aaaa.data = [ "${dSubnet}:10:32:10:204" ];
+      "engenius01" = {
+        a.data = [ "10.32.10.231" ];
+        aaaa.data = [ "${dSubnet}:10:32:10:231" ];
       };
       "mikrotik" = {
         a.data = [ "10.0.0.250" ];

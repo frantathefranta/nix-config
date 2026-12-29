@@ -860,11 +860,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795576432,
-        "narHash": "sha256-rjTISH0+eXrTDEotD0vyIDwXz7Si4pia/0leqrU5Qj4=",
+        "lastModified": 1797631688,
+        "narHash": "sha256-QtpCkYTOhBzrKbVaD0ASQt4BiXqGE39zs378u7PLNzc=",
         "owner": "ryoppippi",
         "repo": "nix-bun",
-        "rev": "fa153e965e21148e26ee60269755727f8ed087ff",
+        "rev": "cf1827d9312116477c446d04153f1ea5d72394ce",
         "type": "github"
       },
       "original": {
@@ -1122,11 +1122,11 @@
         "rust-overlay": "rust-overlay_3"
       },
       "locked": {
-        "lastModified": 1797728007,
-        "narHash": "sha256-jKw8vpRdevwUMGEcNNAEpLBrlCqLkKES5QXutFU6dKA=",
+        "lastModified": 1798332386,
+        "narHash": "sha256-V7Rs+2NZ9Qm0ECsWEBbRGQBYI4xFnEnxrNuYEG17eAU=",
         "owner": "can1357",
         "repo": "oh-my-pi",
-        "rev": "1b1d2a1a6625031d125670e3f11b4f15335a0bc7",
+        "rev": "2c45c39d9690b54d5c8d622f9f8092dd89bb3174",
         "type": "github"
       },
       "original": {

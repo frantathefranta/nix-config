@@ -603,11 +603,11 @@
         "search": "search"
       },
       "locked": {
-        "lastModified": 1796171421,
-        "narHash": "sha256-ZwLvY9uTUBJ1/zd+/TDCFzXFabKIDkwrSq6TDoEI2RQ=",
+        "lastModified": 1798302706,
+        "narHash": "sha256-s0kNATUUzco9lWOn/QToGe8fBPerQ5t1wXETg4xNtRA=",
         "owner": "wavelens",
         "repo": "gobgp.nix",
-        "rev": "02d8c3b17c047aa3f2b0ccd65d51191b77239c0c",
+        "rev": "8d2e419d0087d2619c707f458f11181dac93c5ac",
         "type": "github"
       },
       "original": {

@@ -289,16 +289,16 @@
     "ferriscope": {
       "flake": false,
       "locked": {
-        "lastModified": 1796632639,
-        "narHash": "sha256-HSxNXoUQab5WBqu3769TQzLAANiIeO9aAwpm/pVxLZM=",
+        "lastModified": 1798106083,
+        "narHash": "sha256-UpMfWUMQ5qxoBu2SvrbOMdvJLh86coF35XahMy8ea/c=",
         "owner": "hgaiser",
         "repo": "ferriscope",
-        "rev": "4dd5e47309563f11cd725a31fc0537a547491b89",
+        "rev": "ccddff7ddf703fff39d441ef8e2fad2d3fb74590",
         "type": "github"
       },
       "original": {
         "owner": "hgaiser",
-        "ref": "v0.5.1",
+        "ref": "v0.6.3",
         "repo": "ferriscope",
         "type": "github"
       }
@@ -759,11 +759,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796770890,
-        "narHash": "sha256-QjnVvEIMPRwjPH5Jvd/cBfGQd2063KnobI4AS/a7deM=",
+        "lastModified": 1798320258,
+        "narHash": "sha256-brJhSDuT1JqQCNMHEH2FNesERLT4VJaXoAVylCdNbSw=",
         "owner": "hgaiser",
         "repo": "moonshine",
-        "rev": "f803a216eb7625bc10f6a72c656b826be37d0a85",
+        "rev": "b239e6fc1126e94db768190dc3d9201c7da76a3b",
         "type": "github"
       },
       "original": {

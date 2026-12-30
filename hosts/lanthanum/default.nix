@@ -28,6 +28,9 @@
   # Keep KDE installed, but boot to SSH/multi-user; start the desktop on demand
   # with `systemctl start graphical.target`.
   systemd.defaultUnit = lib.mkForce "multi-user.target";
+  # NixOS hides the tty1 getty whenever a display manager is installed. Keep
+  # the console login prompt available; SDDM still takes over when graphical.target starts.
+  systemd.targets.getty.wants = lib.mkForce [ "autovt@tty1.service" ];
   boot = {
     plymouth.enable = false;
     lanzaboote = {

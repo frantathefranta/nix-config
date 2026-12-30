@@ -13,6 +13,7 @@
 
     ../common/global
     ../common/users/fbartik
+    ../common/optional/acme-cloudflare.nix
     ../common/roles/server.nix
   ];
 

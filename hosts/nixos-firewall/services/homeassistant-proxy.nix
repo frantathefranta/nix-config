@@ -28,9 +28,6 @@ in
   };
 
   security.acme.certs.${hostname} = {
-    dnsProvider = "cloudflare";
-    dnsResolver = "1.1.1.1:53";
-    environmentFile = config.sops.secrets."acme/cloudflare".path;
     group = config.services.caddy.group;
   };
 

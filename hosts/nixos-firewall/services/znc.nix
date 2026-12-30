@@ -3,15 +3,8 @@ let
   zncDomain = "znc.franta.us";
 in
 {
-  security.acme = {
-    acceptTerms = true;
-    defaults.email = "fb@franta.us";
-    certs."${zncDomain}" = {
-      dnsProvider = "cloudflare";
-      dnsResolver = "1.1.1.1:53";
-      environmentFile = config.sops.secrets."acme/cloudflare".path;
-      group = "znc";
-    };
+  security.acme.certs."${zncDomain}" = {
+    group = "znc";
   };
   # User auth taken from https://discourse.nixos.org/t/znc-config-without-putting-password-hash-in-configuration-nix/14236/3
   users.users."znc-admin" = {
@@ -129,9 +122,6 @@ in
     neededForUsers = true;
   };
   sops.secrets."znc/hackint-sasl" = {
-    sopsFile = ../secrets.yaml;
-  };
-  sops.secrets."acme/cloudflare" = {
     sopsFile = ../secrets.yaml;
   };
 }

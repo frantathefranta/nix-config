@@ -4,15 +4,8 @@
 }:
 
 {
-  security.acme = {
-    acceptTerms = true;
-    defaults.email = "fb@franta.us";
-    certs."webdav.franta.us" = {
-      dnsProvider = "cloudflare";
-      dnsResolver = "1.1.1.1:53";
-      environmentFile = config.sops.secrets."acme/cloudflare".path;
-      group = config.services.webdav.group;
-    };
+  security.acme.certs."webdav.franta.us" = {
+    group = config.services.webdav.group;
   };
 
   services.webdav = {

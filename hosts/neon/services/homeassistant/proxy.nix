@@ -64,20 +64,9 @@ in
     };
   };
 
-  security.acme = {
-    acceptTerms = true;
-    defaults.email = "fb@franta.us";
-    certs.${hostname} = {
-      extraDomainNames = [ esphomeHostname ];
-      dnsProvider = "cloudflare";
-      dnsResolver = "1.1.1.1:53";
-      environmentFile = config.sops.secrets."acme/cloudflare".path;
-      reloadServices = [ "podman-caddy.service" ];
-    };
-  };
-
-  sops.secrets."acme/cloudflare" = {
-    sopsFile = ../../secrets.yaml;
+  security.acme.certs.${hostname} = {
+    extraDomainNames = [ esphomeHostname ];
+    reloadServices = [ "podman-caddy.service" ];
   };
 
   networking.domains.subDomains = lib.genAttrs [ hostname esphomeHostname ] (_: {

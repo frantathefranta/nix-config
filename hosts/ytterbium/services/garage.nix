@@ -42,8 +42,14 @@
     3903
   ];
   networking.domains.subDomains."s3.${config.networking.domain}".cname.data = "${config.networking.hostName}-40g";
-  services.caddy.virtualHosts."s3.${config.networking.domain}".extraConfig = ''
-    reverse_proxy [::1]:3900
-  '';
+  security.acme.certs."s3.${config.networking.domain}" = {
+    group = config.services.caddy.group;
+  };
+  services.caddy.virtualHosts."s3.${config.networking.domain}" = {
+    useACMEHost = "s3.${config.networking.domain}";
+    extraConfig = ''
+      reverse_proxy [::1]:3900
+    '';
+  };
   sops.secrets."garage/env".sopsFile = ../secrets.yaml;
 }

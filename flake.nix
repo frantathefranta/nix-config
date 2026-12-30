@@ -172,6 +172,7 @@
         "nixos-firewall"
         "qotom"
         "neon"
+        "lanthanum"
       ];
     in
     {
@@ -235,7 +236,6 @@
       # NixOS configuration entrypoint
       # Available through 'nixos-rebuild --flake .#your-hostname'
       nixosConfigurations = {
-        lanthanum = mkHost "lanthanum";
         silicium = mkHost "silicium";
 
         installer-iso = mkHost "installer-iso";

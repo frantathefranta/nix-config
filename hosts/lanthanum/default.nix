@@ -23,6 +23,7 @@
     ../common/optional/kde.nix
     ../common/optional/fwupd.nix
     ../common/optional/secure-boot.nix
+    ../common/optional/comin.nix
   ];
   # Keep KDE installed, but boot to SSH/multi-user; start the desktop on demand
   # with `systemctl start graphical.target`.
@@ -34,11 +35,12 @@
       configurationLimit = 4;
       measuredBoot = {
         enable = true;
-        # firmware (0), bootloader/stub/kernel/initrd/cmdline (4), Secure Boot (7)
+        # firmware (0), bootloader/stub/kernel/initrd/cmdline (4).
+        # PCR 7 excluded: ASUS PRIME B650M-A AX II measures a PCR7 value that
+        # systemd-pcrlock's synthetic Secure Boot policy does not predict.
         pcrs = [
           0
           4
-          7
         ];
       };
       autoEnrollKeys = {

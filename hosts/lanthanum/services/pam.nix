@@ -1,13 +1,8 @@
 { config, ... }:
 {
   security.pam = {
-    u2f = {
-      enable = true;
-      settings = {
-        authfile = config.sops.secrets."u2f_keys".path;
-        cue = true;
-      };
-    };
+    # U2F token disabled for now; re-enable when the token is back.
+    u2f.enable = false;
     services.kde = {
       u2fAuth = false;
     };

@@ -19,13 +19,6 @@
 
     interfaces.eno1.wakeOnLan.enable = true;
   };
-  networking.wireless = {
-    enable = true;
-    # Imperative
-    allowAuxiliaryImperativeNetworks = true;
-  };
-  # Ensure group exists
-  users.groups.network = { };
   systemd.network = {
     enable = true;
     networks."10-lo" = {
@@ -34,34 +27,26 @@
     };
     networks."10-eno1" = {
       matchConfig.Name = "eno1";
+      address = [ "${config.meta.ipam.host.ipv4}/24" ];
       networkConfig = {
         IPv6AcceptRA = true;
-        DHCP = "yes";
+        EmitLLDP = true;
       };
-      # dns = [
-      #   "10.33.10.0"
-      #   "10.33.10.1"
-      # ];
-      # addresses = [
-      #   # { Address = ""; }
-      #   # { Address = "10.254.0.2/30"; }
-      #   # {
-      #   #   Address = "2600:1702:6630:3fec::254:1/127";
-      #   #   AddPrefixRoute = false;
-      #   # }
-      # ];
-      # routes = [
-      #   {
-      #     Gateway = "10.254.0.1";
-      #     Metric = 20;
-      #   }
-      #   {
-      #     Gateway = "fe80::464c:a8ff:fede:3cf7";
-      #     GatewayOnLink = "yes";
-      #     Metric = 20;
-      #   }
-      # ];
-      # linkConfig.MTUBytes = "9000";
+      ipv6AcceptRAConfig = {
+        Token = "::${config.meta.ipam.host.ipv6Suffix}";
+      };
+      dns = config.networking.nameservers;
+      domains = [
+        "internal"
+        "franta.us"
+        "infra.franta.us"
+      ];
+      routes = [
+        {
+          Gateway = "10.32.10.254";
+          Destination = "0.0.0.0/0";
+        }
+      ];
     };
   };
   # services.frr = {

@@ -1,6 +1,8 @@
 {
   pkgs,
   inputs,
+  lib,
+  config,
   ...
 }:
 {
@@ -20,17 +22,55 @@
     # ../common/optional/niri.nix
     ../common/optional/kde.nix
     ../common/optional/fwupd.nix
+    ../common/optional/secure-boot.nix
   ];
+  # Keep KDE installed, but boot to SSH/multi-user; start the desktop on demand
+  # with `systemctl start graphical.target`.
+  systemd.defaultUnit = lib.mkForce "multi-user.target";
+  boot = {
+    plymouth.enable = false;
+    lanzaboote = {
+      # systemd < 263 limits measured-boot pcrlock to 4 generations.
+      configurationLimit = 4;
+      measuredBoot = {
+        enable = true;
+        # firmware (0), bootloader/stub/kernel/initrd/cmdline (4), Secure Boot (7)
+        pcrs = [
+          0
+          4
+          7
+        ];
+      };
+      autoEnrollKeys = {
+        enable = true;
+        autoReboot = true;
+      };
+    };
+  };
+
+  # This host stays awake as a bastion.
+  systemd.sleep.settings.Sleep = {
+    AllowSuspend = "no";
+    AllowHibernation = "no";
+    AllowHybridSleep = "no";
+    AllowSuspendThenHibernate = "no";
+  };
+
   networking = {
     hostName = "lanthanum";
+    domain = "infra.franta.us";
     useDHCP = false;
+    nameservers = [ "10.0.10.1" ];
+    domains.subDomains."${config.networking.hostName}.${config.networking.domain}" = {
+      a.data = [ config.meta.ipam.host.ipv4 ];
+      aaaa.data = [ "2600:1702:6630:3fed:${config.meta.ipam.host.ipv6Suffix}" ];
+    };
     # hosts = {
     #   "10.254.0.63" = [
     #     "r2s"
     #     "r2s.infra.franta.us"
     #   ];
     # };
-    interfaces.wlp9s0.useDHCP = true;
     hosts = {
       # BattleEye anticheat DNS blocking
       "0.0.0.0" = [
@@ -85,6 +125,11 @@
     libftdi.enable = false;
     keyboard.qmk.enable = true;
   };
+  meta.ipam.host = {
+    ipv4 = "10.32.10.93";
+    ipv6Suffix = "10:32:10:93";
+  };
+
   environment.systemPackages = with pkgs; [
     nvme-cli
     vial

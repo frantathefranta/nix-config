@@ -7,7 +7,7 @@ keys:
   - &hosts:
     - &nix-bastion age1an8jkd67y34aa3fzejsdcq27lfzsn74kn2qdnpzsjyhc9wcw5dqqhc7rhr
     - &qotom age10e453n4u26tvygc5hua5x392d2lsw3cyk65u69m8kt2u09rqv3dq4drc7q
-    - &lanthanum age1xc4sgp7yt7j0hy842kffqy2hpjxpwdn6f235l42s7tmdu0qkx4cs8uxxyc
+    - &lanthanum age1fyscp63feycyzjnyw20j9h40js5p34e8h9juu4aqynsu6g49xptqtlwa7r
     - &work-vm age1u2z93gyp7zek6cy5tuva3n4lm825rd3au8aqralx409jh9wm9gfsdsgdq3
     - &nixos-firewall age17zdm40vq8zwspqula4uhydjxe39ah0ltntj03ywjmzq4nglgednsv9sfr5
     - &r2s age1k4jcr5vnrvwl2s2sh2p3flejdcte0dsdt9daj6kwpwsc6r5t3sasuh33l4
@@ -68,6 +68,8 @@ creation_rules:
       - age:
           - *franta
           - *lanthanum
+        pgp:
+          - *franta-gpg
   - path_regex: hosts/r2s/secrets.ya?ml$
     key_groups:
       - age:

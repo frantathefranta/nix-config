@@ -5,13 +5,9 @@
     inputs.disko.nixosModules.disko
   ];
 
-  # Use the systemd-boot EFI boot loader.
+  # Bootloader is managed by lanzaboote (secure-boot.nix).
   boot = {
     loader = {
-      systemd-boot = {
-        enable = true;
-        configurationLimit = 3;
-      };
       efi.canTouchEfiVariables = true;
     };
     initrd.availableKernelModules = [
@@ -21,7 +17,9 @@
       "usbhid"
       "usb_storage"
       "sd_mod"
+      "tpm_crb"
     ];
+    initrd.luks.devices.root.crypttabExtraOpts = [ "tpm2-device=auto" ];
     kernelModules = [
       "uinput"
       "kvm-amd"
@@ -47,26 +45,37 @@
         content = {
           type = "gpt";
           partitions = {
-            MBR = {
-              priority = 0;
-              size = "1M";
-              type = "EF02";
-            };
             ESP = {
+              priority = 1;
+              name = "ESP";
+              start = "1M";
+              end = "1001M";
               type = "EF00";
-              size = "1000M";
               content = {
                 type = "filesystem";
                 format = "vfat";
                 mountpoint = "/boot";
+                mountOptions = [ "umask=0077" ];
               };
             };
             root = {
               size = "100%";
               content = {
-                type = "filesystem";
-                format = "ext4";
-                mountpoint = "/";
+                type = "luks";
+                name = "root";
+                # Uploaded by nixos-anywhere via --disk-encryption-keys.
+                passwordFile = "/tmp/disk.key";
+                settings.allowDiscards = true;
+                content = {
+                  type = "filesystem";
+                  format = "btrfs";
+                  extraArgs = [ "-f" ];
+                  mountpoint = "/";
+                  mountOptions = [
+                    "compress=zstd"
+                    "noatime"
+                  ];
+                };
               };
             };
           };

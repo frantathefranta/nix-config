@@ -5,12 +5,14 @@
 # 4. Put secure boot into setup mode
 # 5. sbctl enroll-keys --microsoft
 # 6. Enable secure boot
-# 7. systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=0+2+7+12+13+14+15:sha256=0000000000000000000000000000000000000000000000000000000000000000 --wipe-slot=tpm2 <DEVICE>
-#      Explanation:
-#      - PCR7: Secure boot is on
-#      - PCR0+2: UEFI integrity
-#      - PCR12+13+14: Boot loader integrity
-#      - PCR15: No LUKS partition has been opened yet
+# 7. TPM2/LUKS unlock (preferred: lanzaboote measuredBoot + systemd-pcrlock):
+#    boot.lanzaboote.measuredBoot.enable = true; pcrs = [ 0 4 7 ];
+#    After booting the new generation, verify `systemctl is-active systemd-pcrlock-make-policy`,
+#    then enroll with:
+#      systemd-cryptenroll --tpm2-device=auto --tpm2-pcrlock=/var/lib/systemd/pcrlock.json --wipe-slot=tpm2 <DEVICE>
+#    Without pcrlock, use --tpm2-pcrs=0+2+7+15:sha256=0000000000000000000000000000000000000000000000000000000000000000
+#    plus crypttab option tpm2-measure-pcr=yes and root mounted via /dev/mapper/*.
+#    Avoid PCR 12/13/14 (cmdline/generation churn; no useful protection).
 {
   pkgs,
   inputs,

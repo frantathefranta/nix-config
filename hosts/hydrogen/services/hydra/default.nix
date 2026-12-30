@@ -91,6 +91,16 @@ in
       mode = "0400";
       restartUnits = [ "hydra-builder-tunnel.service" ];
     };
+    # Shared bearer token for builder gRPC connections (lanthanum and the
+    # tunneled ARM builder). Add `hydra: { builder-token: <random> }` to
+    # hosts/common/secrets.yaml with sops.
+    "hydra/builder-token" = {
+      sopsFile = ../../../common/secrets.yaml;
+      owner = hydraUser;
+      group = hydraGroup;
+      mode = "0440";
+      restartUnits = [ "hydra-queue-runner.service" "hydra-builder.service" ];
+    };
   };
 
   # environment.persistence = {

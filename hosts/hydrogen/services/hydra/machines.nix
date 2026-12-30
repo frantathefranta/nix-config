@@ -6,20 +6,29 @@
   ...
 }:
 {
-  # gRPC has no bearer token: restrict both endpoints with Unix-socket
-  # permissions, and authenticate the ARM link with the existing SSH key.
+  # Builders authenticate with the shared bearer token in
+  # hydra/builder-token. Listen dual-stack so LAN builders (lanthanum) can
+  # connect directly via hydrogen.infra.franta.us; the ARM builder still comes
+  # in over the reverse tunnel, which now forwards its remote socket to this
+  # loopback listener.
   services.hydra.queueRunner = {
-    grpc.unixSocket = "/run/hydra-queue-runner-grpc.sock";
-    settings.maxUnsupportedTimeInS = 30;
+    grpc.address = "[::]";
+    grpc.port = 50051;
+    settings = {
+      maxUnsupportedTimeInS = 30;
+      tokenPaths = [ config.sops.secrets."hydra/builder-token".path ];
+      # Throttle new builder jobs under CPU/memory/IO pressure (PSI) so the
+      # workstation stays responsive even with maxJobs = 8 on lanthanum.
+      machineFreeFn = "DynamicWithMaxJobLimit";
+    };
   };
-  systemd.sockets.hydra-queue-runner-grpc.socketConfig = {
-    SocketGroup = "hydra";
-    SocketMode = "0660";
-  };
+  # The host firewall is enabled by the server role; open the builder port.
+  networking.firewall.allowedTCPPorts = [ 50051 ];
 
   services.hydra-builder = {
     enable = true;
-    queueRunnerAddr = "unix:///run/hydra-queue-runner-grpc.sock";
+    queueRunnerAddr = "http://127.0.0.1:50051";
+    authorizationFile = config.sops.secrets."hydra/builder-token".path;
     settings = {
       systems = [ "x86_64-linux" "aarch64-linux" "i686-linux" ];
       maxJobs = 1;
@@ -50,7 +59,7 @@
         "-o" "ExitOnForwardFailure=yes"
         "-o" "ServerAliveInterval=30"
         "-o" "ServerAliveCountMax=3"
-        "-R" "/run/hydra-tunnel/queue-runner.sock:/run/hydra-queue-runner-grpc.sock"
+        "-R" "/run/hydra-tunnel/queue-runner.sock:127.0.0.1:50051"
         "hydra-tunnel@nix-oci.cloud.franta.us"
       ];
       Restart = "always";

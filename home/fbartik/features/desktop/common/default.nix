@@ -5,8 +5,8 @@
     ./font.nix
     ./mail.nix
   ];
-  home.packages = with pkgs; [
-    discord
-    plexamp
-  ];
+  # home.packages = with pkgs; [
+  #   discord
+  #   plexamp
+  # ];
 }

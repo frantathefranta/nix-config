@@ -1,4 +1,11 @@
-{ config, inputs, ... }:
+{
+  config,
+  inputs,
+  ...
+}:
+let
+  powerdnsDns = import ../../../common/powerdns.nix;
+in
 {
   imports = [
     inputs.quadlet-nix.nixosModules.quadlet
@@ -53,7 +60,7 @@
         networks = [ config.virtualisation.quadlet.networks.ha-vlan20.ref ];
         ip = "10.0.20.30";
         ip6 = "2600:1702:6630:3fe1:10:0:20:30";
-        dns = [ "10.0.20.1" ];
+        dns = powerdnsDns.resolvers;
         # Learn Thread border-router routes in the pod's network namespace.
         podmanArgs = [
           "--sysctl=net.ipv6.conf.all.forwarding=0"

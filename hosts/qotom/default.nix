@@ -50,9 +50,6 @@
   };
   time.timeZone = "America/Detroit";
 
-  # The networking.nameservers get prepended to /etc/resolv.conf, defeating the purpose of selecting a DNS server per domain
-  networking.nameservers = [ ];
-
   environment.systemPackages = [ pkgs.wireguard-tools ];
   systemd.network.enable = true;
 
@@ -77,7 +74,7 @@
     ipv6AcceptRAConfig = {
       Token = "::10:32:10:10";
     };
-    dns = [ "10.0.10.1" ];
+    dns = config.networking.nameservers;
     domains = [
       "internal"
       "franta.us"

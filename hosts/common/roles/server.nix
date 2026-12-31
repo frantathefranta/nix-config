@@ -13,10 +13,6 @@
       "franta.us"
     ];
     domain = lib.mkDefault "infra.franta.us";
-    nameservers = lib.mkDefault [
-      "10.0.10.1"
-      "2600:1702:6630:3fe0:10:0:10:1"
-    ];
   };
   # Fast boot for headless systems
   # boot.loader.timeout = lib.mkDefault 1;

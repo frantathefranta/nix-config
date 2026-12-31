@@ -5,6 +5,9 @@
   ...
 }:
 
+let
+  powerdnsDns = import ../../common/powerdns.nix;
+in
 {
   boot.kernel.sysctl = {
     "net.ipv4.conf.all.forwarding" = 1;
@@ -15,9 +18,11 @@
   };
   environment.systemPackages = [ pkgs.wireguard-tools ];
   networking = {
+    # Resolve internally and externally through the local PowerDNS recursor,
+    # which forwards external queries to powerdnsDns.upstream.
     nameservers = [
-      "1.1.1.1"
-      "1.0.0.1"
+      "127.0.0.1"
+      "::1"
     ];
     useDHCP = false;
   };
@@ -214,6 +219,9 @@
           SubnetId = 0;
           Token = "::10:0:10:1";
         };
+        ipv6SendRAConfig = {
+          DNS = powerdnsDns.ipv6;
+        };
         linkConfig.RequiredForOnline = "routable";
         vlan = [
           "lan0.20" # WIFI
@@ -236,7 +244,7 @@
           Token = "::10:0:20:1";
         };
         ipv6SendRAConfig = {
-          DNS = "2600:1702:6630:3fe1:10:0:20:1";
+          DNS = powerdnsDns.ipv6;
         };
         domains = [
           "internal"
@@ -258,6 +266,9 @@
         };
         dhcpPrefixDelegationConfig = {
           SubnetId = 2;
+        };
+        ipv6SendRAConfig = {
+          DNS = powerdnsDns.ipv6;
         };
         address = [ "10.0.50.1/24" ];
         linkConfig.RequiredForOnline = "routable";

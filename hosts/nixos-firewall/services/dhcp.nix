@@ -1,6 +1,7 @@
 # Taken from https://github.com/budimanjojo/nix-config/blob/main/system/hosts/budimanjojo-firewall/_modules/services/kea/default.nix
 { config, ... }:
 let
+  powerdnsDns = import ../../common/powerdns.nix;
   leaseOption = {
     valid-lifetime = 86400;
     renew-timer = 43200; # 50% of valid lifetime
@@ -9,11 +10,11 @@ let
   commonDhcpOptions = [
     {
       name = "domain-name-servers";
-      data = "10.0.10.1";
+      data = powerdnsDns.ipv4;
     }
     {
       name = "time-servers";
-      data = "10.0.10.1";
+      data = powerdnsDns.ipv4;
     }
   ];
   keaddnsUser = "kea";
@@ -192,6 +193,7 @@ in
               #   name = "domain-search";
               #   data = "internal";
               # }
+              # Guest network stays on public DNS; it has no access to internal zones.
               {
                 name = "domain-name-servers";
                 data = "1.1.1.1";
@@ -326,7 +328,7 @@ in
         let
           pdnsServer = [
             {
-              ip-address = "10.0.10.1";
+              ip-address = powerdnsDns.ipv4;
               port = 8853;
             }
           ];

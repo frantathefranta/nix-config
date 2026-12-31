@@ -28,7 +28,6 @@
       };
     };
   };
-  networking.nameservers = [ "10.0.10.1" ];
 
   services.prometheus.exporters.node.listenAddress = "0.0.0.0";
   systemd.network.enable = true;

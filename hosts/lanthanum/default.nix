@@ -65,7 +65,6 @@
     hostName = "lanthanum";
     domain = "infra.franta.us";
     useDHCP = false;
-    nameservers = [ "10.0.10.1" ];
     domains.subDomains."${config.networking.hostName}.${config.networking.domain}" = {
       a.data = [ config.meta.ipam.host.ipv4 ];
       aaaa.data = [ "2600:1702:6630:3fed:${config.meta.ipam.host.ipv6Suffix}" ];

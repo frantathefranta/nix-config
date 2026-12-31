@@ -29,9 +29,6 @@ in
       ];
     };
   };
-  # The networking.nameservers get prepended to /etc/resolv.conf, defeating the purpose of selecting a DNS server per domain
-  networking.nameservers = [ ];
-
   time.timeZone = "America/Detroit";
   users.groups = {
     media = {
@@ -63,10 +60,7 @@ in
     ipv6AcceptRAConfig = {
       Token = "::10:32:10:11";
     };
-    dns = [
-      "10.0.10.1"
-      "2600:1702:6630:3fe0:10:0:10:1"
-    ];
+    dns = config.networking.nameservers;
     domains = [
       "franta.us"
       "infra.franta.us"

@@ -269,6 +269,14 @@ in
             id = 7;
             subnet = "10.32.10.0/24";
             pools = [ { pool = "10.32.10.100 - 10.32.10.199"; } ];
+            # Ruckus APs report the DHCP-assigned FQDN as their device name to
+            # Unleashed, which rejects dots in AP names. Override the global
+            # ddns-qualifying-suffix ("internal.") so this subnet's DDNS names
+            # are single-label; without it the A350 renames itself to
+            # "<prefix>-10-32-10-208.internal" and never finishes provisioning.
+            # Temporary: other 10.32.10.0/24 hosts lose their kea-managed
+            # *.internal records on renew. Clear this once the A350 is joined.
+            ddns-qualifying-suffix = "";
             option-data = [
               {
                 name = "routers";
@@ -281,6 +289,11 @@ in
             ]
             ++ commonDhcpOptions;
             reservations = [
+              {
+                hostname = "ruckus-a350-01";
+                hw-address = "a8:0b:fb:3a:6b:80";
+                ip-address = "10.32.10.208";
+              }
               {
                 hostname = "platinum";
                 hw-address = "b8:85:84:b9:44:6e";
